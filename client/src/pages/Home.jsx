@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { sportApi } from "../services/sportApi";
 import Card from "../components/Card";
 import PackageCard from "../components/PackageCard";
-import { Calendar, ArrowRight, ShieldCheck, Zap, Award, Clock } from "lucide-react";
+import { Calendar, ArrowRight, ShieldCheck, Zap, Award, Star } from "lucide-react";
 
 const Home = () => {
   const [sports, setSports] = useState([]);
@@ -51,57 +51,56 @@ const Home = () => {
 
   return (
     <div className="bg-arenaBlack text-white min-h-screen">
-      {/* 1. HERO SECTION WITH SIGNATURE FLOODLIGHT GLOW */}
-      <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-arenaMediumGrey">
-        {/* Floodlight radial neon glow background */}
-        <div className="absolute inset-0 bg-floodlight-radial opacity-80 pointer-events-none" />
+      {/* 1. HERO SECTION MATCHING REFERENCE IMAGE EXACTLY */}
+      <section className="relative min-h-[90vh] flex items-center overflow-hidden border-b border-arenaMediumGrey">
+        {/* Background Cricket Player Image with Dark Overlay */}
+        <div className="absolute inset-0 z-0">
+          <img
+            src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=2000&auto=format&fit=crop"
+            alt="Cricket Batsman Background"
+            className="w-full h-full object-cover object-right opacity-40 scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-arenaBlack via-arenaBlack/90 to-arenaBlack/40" />
+          <div className="absolute inset-0 bg-floodlight-radial opacity-70 pointer-events-none" />
+        </div>
 
-        <div className="max-w-6xl mx-auto px-4 text-center z-10 py-16 space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-arenaDarkGrey border border-neonGreen/60 text-neonGreen text-xs font-semibold uppercase tracking-widest shadow-glow">
-            <Zap size={14} /> Premier Indoor Sports Complex Lahore
-          </div>
-
-          <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-wider uppercase text-white leading-none">
-            DOMINATE THE <span className="text-neonGreen drop-shadow-[0_0_20px_rgba(57,255,20,0.5)]">TURF</span> UNDER FLOODLIGHTS
-          </h1>
-
-          <p className="text-lg sm:text-xl text-gray-300 max-w-3xl mx-auto font-light leading-relaxed">
-            Reserve professional indoor cricket nets, BWF synthetic badminton courts, radar-equipped bowling lanes, and full practice match venues in DHA Lahore.
-          </p>
-
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to="/booking"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-neonGreen text-arenaBlack font-display text-xl tracking-wider uppercase hover:shadow-glow-lg transition-all flex items-center justify-center gap-2"
-            >
-              <Calendar size={22} />
-              Book Time Slot Now
-            </Link>
-            <Link
-              to="/about"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-arenaDarkGrey border border-arenaMediumGrey text-white font-display text-xl tracking-wider uppercase hover:border-neonGreen hover:text-neonGreen transition-all"
-            >
-              Explore Facilities
-            </Link>
-          </div>
-
-          {/* Quick Metrics Bar */}
-          <div className="pt-12 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto border-t border-arenaMediumGrey/60">
-            <div>
-              <span className="font-display text-3xl text-neonGreen tabular-nums block">08:00 AM - 12:00 AM</span>
-              <span className="text-xs text-gray-400 uppercase">Daily Operating Hours</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-8 space-y-8">
+            {/* Top Pill Badge matching screenshot */}
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-arenaDarkGrey/80 border border-arenaMediumGrey text-neonGreen text-xs font-semibold tracking-wide backdrop-blur-md">
+              <Star size={14} className="fill-neonGreen text-neonGreen" />
+              <span>Premium Indoor Cricket Experience</span>
             </div>
-            <div>
-              <span className="font-display text-3xl text-white tabular-nums block">4 MODULES</span>
-              <span className="text-xs text-gray-400 uppercase">Cricket, Badminton, Nets & Matches</span>
+
+            {/* Main Heading matching screenshot typography & green glow */}
+            <div className="space-y-1">
+              <h1 className="font-display text-6xl sm:text-8xl lg:text-[6.5rem] tracking-tight uppercase text-white font-black leading-none">
+                STEP UP TO
+              </h1>
+              <h1 className="font-display text-6xl sm:text-8xl lg:text-[6.5rem] tracking-tight uppercase text-neonGreen font-black leading-none drop-shadow-[0_0_35px_rgba(57,255,20,0.65)]">
+                THE CREASE
+              </h1>
             </div>
-            <div>
-              <span className="font-display text-3xl text-neonGreen tabular-nums block">LED FLOODLIGHTS</span>
-              <span className="text-xs text-gray-400 uppercase">Broadcast Standard Light</span>
-            </div>
-            <div>
-              <span className="font-display text-3xl text-white tabular-nums block">DHA LAHORE</span>
-              <span className="text-xs text-gray-400 uppercase">Prime Location Access</span>
+
+            {/* Subheading Paragraph matching screenshot copy */}
+            <p className="text-gray-300 text-lg sm:text-xl max-w-2xl font-normal leading-relaxed">
+              State-of-the-art turf, stadium-grade lighting, and instant slot booking. Train, compete, and play your best game any hour of the day.
+            </p>
+
+            {/* Pill CTA Buttons matching screenshot */}
+            <div className="pt-2 flex flex-wrap items-center gap-4">
+              <Link
+                to="/booking"
+                className="px-8 py-4 rounded-full bg-neonGreen text-arenaBlack font-bold text-base hover:shadow-glow-lg hover:scale-105 transition-all flex items-center justify-center gap-2"
+              >
+                Book Your Slot Now <ArrowRight size={18} />
+              </Link>
+              <Link
+                to="/gallery"
+                className="px-8 py-4 rounded-full bg-arenaDarkGrey/80 border border-arenaMediumGrey text-white font-bold text-base hover:border-neonGreen hover:text-neonGreen transition-all backdrop-blur-md"
+              >
+                View Gallery
+              </Link>
             </div>
           </div>
         </div>
@@ -110,7 +109,7 @@ const Home = () => {
       {/* Cricket Ball Seam Stitch Divider */}
       <div className="seam-divider"></div>
 
-      {/* 2. SPORTS MODULES HIGHLIGHTS (4 CARDS SECTION) */}
+      {/* 2. SPORTS MODULES HIGHLIGHTS */}
       <section className="py-20 bg-arenaDarkGrey">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center space-y-3">
@@ -202,7 +201,7 @@ const Home = () => {
           <div className="text-center pt-6">
             <Link
               to="/booking"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-neonGreen text-arenaBlack font-bold text-sm hover:shadow-glow transition-all"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-neonGreen text-arenaBlack font-bold text-sm hover:shadow-glow transition-all"
             >
               Customize & Select Package in Booking Engine <ArrowRight size={16} />
             </Link>
@@ -259,7 +258,7 @@ const Home = () => {
           <div>
             <Link
               to="/booking"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-arenaBlack text-white font-display text-xl uppercase tracking-wider hover:bg-arenaDarkGrey transition-all shadow-xl"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-arenaBlack text-white font-display text-xl uppercase tracking-wider hover:bg-arenaDarkGrey transition-all shadow-xl"
             >
               <Calendar size={22} className="text-neonGreen" />
               Book Arena Slot Now

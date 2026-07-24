@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Menu, X, User, Shield, LogOut, Calendar } from "lucide-react";
+import { Menu, X, User, Shield, LogOut, ArrowRight } from "lucide-react";
 
 const Navbar = () => {
   const { user, logout, isAdmin } = useAuth();
@@ -17,12 +17,8 @@ const Navbar = () => {
   const navLinks = [
     { name: "Home", path: "/" },
     { name: "Booking", path: "/booking" },
-    { name: "Cricket Nets", path: "/cricket" },
-    { name: "Badminton", path: "/badminton" },
-    { name: "Bowling Net", path: "/bowling-net" },
-    { name: "Practice Match", path: "/practice-venue" },
+    { name: "Sports", path: "/cricket" },
     { name: "Gallery", path: "/gallery" },
-    { name: "Blog", path: "/blog" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
   ];
@@ -30,29 +26,30 @@ const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-50 bg-arenaBlack/95 backdrop-blur-md border-b border-arenaMediumGrey">
+    <header className="sticky top-0 z-50 bg-arenaBlack/95 backdrop-blur-md border-b border-arenaMediumGrey/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-10 h-10 rounded-lg bg-arenaDarkGrey border border-neonGreen flex items-center justify-center shadow-glow group-hover:scale-105 transition-transform">
-            <span className="font-display text-2xl text-neonGreen">C</span>
-          </div>
-          <div>
-            <span className="font-display text-2xl tracking-wider text-white">THE CREASE</span>
-            <span className="text-xs block text-neonGreen tracking-widest font-semibold uppercase -mt-1">
-              ARENA LAHORE
+        {/* Logo matching the exact reference screenshot: Stylized emblem + THE CREASE */}
+        <Link to="/" className="flex items-center gap-3 group">
+          <div className="w-11 h-11 rounded-xl bg-arenaBlack border-2 border-neonGreen flex items-center justify-center shadow-glow group-hover:scale-105 transition-transform relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-neonGreen/30 to-transparent" />
+            <span className="font-display text-2xl font-black italic tracking-tighter text-white z-10">
+              T<span className="text-neonGreen">C</span>
             </span>
+          </div>
+          <div className="flex items-center gap-1.5 font-display text-2xl tracking-wider uppercase">
+            <span className="text-white">THE</span>
+            <span className="text-neonGreen drop-shadow-[0_0_12px_rgba(57,255,20,0.6)]">CREASE</span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-6">
+        {/* Desktop Nav Links */}
+        <nav className="hidden lg:flex items-center gap-8">
           {navLinks.map((link) => (
             <Link
               key={link.path}
               to={link.path}
               className={`text-sm font-medium transition-colors hover:text-neonGreen ${
-                isActive(link.path) ? "text-neonGreen border-b-2 border-neonGreen pb-1" : "text-gray-300"
+                isActive(link.path) ? "text-neonGreen font-bold" : "text-gray-300"
               }`}
             >
               {link.name}
@@ -60,25 +57,24 @@ const Navbar = () => {
           ))}
         </nav>
 
-        {/* User Auth Buttons */}
+        {/* User / Action CTA */}
         <div className="hidden lg:flex items-center gap-4">
           {user ? (
             <div className="flex items-center gap-3">
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="px-3 py-1.5 rounded-md bg-arenaDarkGrey border border-neonGreen/50 text-neonGreen text-xs font-semibold flex items-center gap-1.5 hover:bg-neonGreen hover:text-arenaBlack transition-all"
+                  className="px-3.5 py-1.5 rounded-full bg-arenaDarkGrey border border-neonGreen text-neonGreen text-xs font-semibold flex items-center gap-1.5 hover:bg-neonGreen hover:text-arenaBlack transition-all"
                 >
-                  <Shield size={14} />
-                  Admin Panel
+                  <Shield size={14} /> Admin
                 </Link>
               )}
               <Link
                 to="/account"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-arenaMediumGrey text-white text-sm hover:text-neonGreen transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-arenaDarkGrey border border-arenaMediumGrey text-white text-xs font-semibold hover:border-neonGreen hover:text-neonGreen transition-all"
               >
-                <User size={16} className="text-neonGreen" />
-                <span className="max-w-[100px] truncate">{user.name}</span>
+                <User size={15} className="text-neonGreen" />
+                <span className="max-w-[110px] truncate">{user.name}</span>
               </Link>
               <button
                 onClick={handleLogout}
@@ -98,16 +94,15 @@ const Navbar = () => {
               </Link>
               <Link
                 to="/booking"
-                className="px-4 py-2 rounded-md bg-neonGreen text-arenaBlack font-bold text-sm hover:shadow-glow transition-all flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-full bg-neonGreen text-arenaBlack font-bold text-xs hover:shadow-glow transition-all flex items-center gap-1.5"
               >
-                <Calendar size={16} />
-                Book Now
+                Book Your Slot <ArrowRight size={14} />
               </Link>
             </div>
           )}
         </div>
 
-        {/* Mobile Hamburger Button */}
+        {/* Mobile Menu Hamburger */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="lg:hidden p-2 text-gray-300 hover:text-neonGreen focus:outline-none"
@@ -125,7 +120,7 @@ const Navbar = () => {
               to={link.path}
               onClick={() => setMobileMenuOpen(false)}
               className={`block py-2 text-base font-medium ${
-                isActive(link.path) ? "text-neonGreen" : "text-gray-300"
+                isActive(link.path) ? "text-neonGreen font-bold" : "text-gray-300"
               }`}
             >
               {link.name}
@@ -165,16 +160,16 @@ const Navbar = () => {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2 bg-arenaMediumGrey text-white rounded-md font-semibold"
+                  className="w-full text-center py-2.5 bg-arenaMediumGrey text-white rounded-full font-semibold text-sm"
                 >
                   Log In
                 </Link>
                 <Link
-                  to="/register"
+                  to="/booking"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2 bg-neonGreen text-arenaBlack rounded-md font-bold"
+                  className="w-full text-center py-2.5 bg-neonGreen text-arenaBlack rounded-full font-bold text-sm"
                 >
-                  Create Account
+                  Book Your Slot Now →
                 </Link>
               </div>
             )}
