@@ -5,12 +5,15 @@ const packageSchema = new mongoose.Schema(
     name: {
       type: String,
       required: [true, "Package tier name is required (e.g. Pro, Best, VIP)"],
-      enum: ["Pro", "Best", "VIP"],
     },
     sport: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Sport",
       required: true,
+    },
+    image: {
+      type: String,
+      default: "",
     },
     price: {
       type: Number,
@@ -28,7 +31,6 @@ const packageSchema = new mongoose.Schema(
     ],
     highlightBadge: {
       type: String,
-      enum: ["Most Popular", "Premium", null],
       default: null,
     },
     displayOrder: {

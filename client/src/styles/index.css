@@ -5,7 +5,7 @@
 :root {
   --color-black: #0D0D0D;
   --color-white: #FFFFFF;
-  --color-neon-green: #39FF14;
+  --color-neon-green: #3AE57F;
 }
 
 /* Floodlight Glow Effect */
@@ -21,7 +21,7 @@
   transform: translate(-50%, -50%);
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle, rgba(57, 255, 20, 0.3) 0%, rgba(13, 13, 13, 0) 70%);
+  background: radial-gradient(circle, rgba(58, 229, 127, 0.3) 0%, rgba(13, 13, 13, 0) 70%);
   filter: blur(20px);
   pointer-events: none;
   z-index: 0;
@@ -32,7 +32,7 @@
   position: relative;
   height: 2px;
   width: 100%;
-  background-image: linear-gradient(to right, #39FF14 50%, transparent 50%);
+  background-image: linear-gradient(to right, #3AE57F 50%, transparent 50%);
   background-size: 16px 2px;
   background-repeat: repeat-x;
   opacity: 0.7;
@@ -44,6 +44,21 @@
   letter-spacing: 0.05em;
 }
 
+/* 3D Perspective & Card Tilt Motion */
+.perspective-container {
+  perspective: 1200px;
+}
+
+.card-3d-wrapper {
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.card-3d-wrapper:hover {
+  transform: translateY(-8px) rotateX(4deg) rotateY(-4deg) scale(1.03);
+  box-shadow: 0 25px 45px -15px rgba(58, 229, 127, 0.45), 0 0 30px rgba(58, 229, 127, 0.3);
+}
+
 /* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
@@ -53,9 +68,9 @@
   background: #0D0D0D;
 }
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #202227;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #39FF14;
+  background: #3AE57F;
 }

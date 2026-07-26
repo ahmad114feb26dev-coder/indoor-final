@@ -11,6 +11,7 @@ const formatTime = (minutes) => {
 
 // Helper to parse HH:mm into total minutes
 const parseMinutes = (timeStr) => {
+  if (!timeStr) return 480; // default 08:00
   const [hrs, mins] = timeStr.split(":").map(Number);
   return hrs * 60 + mins;
 };
@@ -54,11 +55,11 @@ exports.getAllSlotsAdmin = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, count: slots.length, data: slots });
 });
 
-// @desc    Bulk generate slots for a sport across a date range
+// @desc    Bulk generate slots for a sport across a date range with custom open/close hours
 // @route   POST /api/admin/slots/bulk-generate
 // @access  Private (Admin)
 exports.bulkGenerateSlots = asyncHandler(async (req, res) => {
-  const { sportId, startDate, daysCount } = req.body;
+  const { sportId, startDate, daysCount, openTime, closeTime, slotDuration } = req.body;
 
   if (!sportId || !startDate) {
     return res.status(400).json({ success: false, message: "Please provide sportId and startDate" });
@@ -69,12 +70,12 @@ exports.bulkGenerateSlots = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: "Sport not found" });
   }
 
-  const duration = sport.slotDurationMinutes || 60;
-  const startMins = parseMinutes(sport.operatingHours.open || "08:00");
-  const endMins = parseMinutes(sport.operatingHours.close || "23:00");
+  const duration = parseInt(slotDuration) || sport.slotDurationMinutes || 60;
+  const startMins = parseMinutes(openTime || sport.operatingHours?.open || "08:00");
+  const endMins = parseMinutes(closeTime || sport.operatingHours?.close || "23:00");
 
   const createdSlots = [];
-  const daysToGenerate = daysCount || 14;
+  const daysToGenerate = parseInt(daysCount) || 14;
 
   const start = new Date(startDate);
 
@@ -108,8 +109,39 @@ exports.bulkGenerateSlots = asyncHandler(async (req, res) => {
 
   res.status(201).json({
     success: true,
-    message: `Generated ${createdSlots.length} new slots for ${sport.name} over ${daysToGenerate} days`,
+    message: `Generated ${createdSlots.length} slots for ${sport.name} from ${openTime || "08:00"} to ${closeTime || "23:00"} (${duration} min blocks) over ${daysToGenerate} days`,
     createdCount: createdSlots.length,
+  });
+});
+
+// @desc    Create a single custom time slot
+// @route   POST /api/admin/slots/single
+// @access  Private (Admin)
+exports.createSingleSlot = asyncHandler(async (req, res) => {
+  const { sportId, date, startTime, endTime } = req.body;
+
+  if (!sportId || !date || !startTime || !endTime) {
+    return res.status(400).json({ success: false, message: "Please provide sportId, date, startTime, and endTime" });
+  }
+
+  const existing = await Slot.findOne({ sport: sportId, date, startTime });
+  if (existing) {
+    return res.status(400).json({ success: false, message: "Time slot already exists for this date and start time" });
+  }
+
+  const newSlot = await Slot.create({
+    sport: sportId,
+    date,
+    startTime,
+    endTime,
+    isBooked: false,
+    isBlocked: false,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: `Created single slot ${startTime} - ${endTime} for ${date}`,
+    data: newSlot,
   });
 });
 
@@ -136,10 +168,30 @@ exports.toggleBlockSlot = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc    Delete single slot by ID
+// @route   DELETE /api/admin/slots/:id
+// @access  Private (Admin)
 exports.deleteSlot = asyncHandler(async (req, res) => {
   const slot = await Slot.findByIdAndDelete(req.params.id);
   if (!slot) {
     return res.status(404).json({ success: false, message: "Slot not found" });
   }
   res.status(200).json({ success: true, message: "Slot deleted successfully" });
+});
+
+// @desc    Clear all unbooked slots for a sport and date
+// @route   POST /api/admin/slots/clear-unbooked
+// @access  Private (Admin)
+exports.clearUnbookedSlots = asyncHandler(async (req, res) => {
+  const { sportId, date } = req.body;
+  if (!sportId || !date) {
+    return res.status(400).json({ success: false, message: "Please provide sportId and date" });
+  }
+
+  const result = await Slot.deleteMany({ sport: sportId, date, isBooked: false });
+  res.status(200).json({
+    success: true,
+    message: `Removed ${result.deletedCount} unbooked slots for ${date}`,
+    deletedCount: result.deletedCount,
+  });
 });

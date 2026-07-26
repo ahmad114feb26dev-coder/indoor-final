@@ -1,7 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { adminApi } from "../services/adminApi";
-import { FileText, Plus, Edit2, Trash2, X } from "lucide-react";
+import { FileText, Plus, Edit2, Trash2, X, Image as ImageIcon, Upload, Loader2, Link as LinkIcon } from "lucide-react";
 import { toast } from "react-toastify";
+import GalleryPickerModal from "../components/GalleryPickerModal";
+
+const formatImageUrl = (url) => {
+  if (!url) return "";
+  if (url.startsWith("/uploads")) {
+    return `http://localhost:5000${url}`;
+  }
+  return url;
+};
 
 const AdminBlogs = () => {
   const [blogs, setBlogs] = useState([]);
@@ -9,7 +18,11 @@ const AdminBlogs = () => {
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
+  const [showGalleryPicker, setShowGalleryPicker] = useState(false);
+  const [uploadingPc, setUploadingPc] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const fileInputRef = useRef(null);
+
   const [form, setForm] = useState({
     title: "",
     excerpt: "",
@@ -64,6 +77,30 @@ const AdminBlogs = () => {
     setShowModal(true);
   };
 
+  const handlePcImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("caption", file.name.replace(/\.[^/.]+$/, ""));
+    formData.append("category", "Arena Facility");
+
+    setUploadingPc(true);
+    try {
+      const res = await adminApi.uploadGalleryImage(formData);
+      if (res.success) {
+        toast.success("Image uploaded from PC successfully!");
+        setForm((prev) => ({ ...prev, coverImage: formatImageUrl(res.data.imageUrl) }));
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to upload image from PC");
+    } finally {
+      setUploadingPc(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const payload = {
@@ -104,8 +141,10 @@ const AdminBlogs = () => {
     }
   };
 
+  const previewCover = formatImageUrl(form.coverImage);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-body">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -156,7 +195,7 @@ const AdminBlogs = () => {
                 <p className="text-xs text-gray-300 line-clamp-2 leading-relaxed">{blog.excerpt}</p>
 
                 <div className="text-[11px] text-gray-400 font-mono">
-                  By {blog.author} | {new Date(blog.createdAt).toLocaleDateString()}
+                  Author: <span className="text-white">{blog.author}</span> • Posted: {new Date(blog.createdAt).toLocaleDateString()}
                 </div>
               </div>
 
@@ -182,7 +221,7 @@ const AdminBlogs = () => {
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-arenaDarkGrey border border-neonGreen rounded-2xl w-full max-w-2xl p-6 space-y-4 relative shadow-glow-lg max-h-[90vh] overflow-y-auto">
+          <div className="bg-arenaDarkGrey border border-neonGreen rounded-2xl w-full max-w-lg p-6 space-y-4 relative shadow-glow-lg max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-4 right-4 text-gray-400 hover:text-white"
@@ -190,11 +229,12 @@ const AdminBlogs = () => {
               <X size={20} />
             </button>
 
-            <h3 className="font-display text-2xl uppercase text-white border-b border-arenaMediumGrey pb-2">
+            <h3 className="font-display text-2xl uppercase text-white border-b border-arenaMediumGrey pb-2 flex items-center gap-2">
+              <FileText className="text-neonGreen" size={22} />
               {editingId ? "Edit Article" : "Create New Article"}
             </h3>
 
-            <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div>
                 <label className="block text-gray-300 font-semibold mb-1">Article Title *</label>
                 <input
@@ -202,36 +242,91 @@ const AdminBlogs = () => {
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="Mastering Indoor Tape-Ball Bowling in Lahore"
+                  placeholder="Mastering the Tape-Ball Bounce in Indoor Nets"
+                  className="w-full bg-arenaBlack border border-arenaMediumGrey rounded-lg px-3 py-2 text-white focus:border-neonGreen focus:outline-none"
+                />
+              </div>
+
+              {/* COVER IMAGE WITH PC UPLOAD + GALLERY PICKER BUTTONS */}
+              <div className="bg-arenaBlack p-3 rounded-xl border border-arenaMediumGrey space-y-3">
+                <label className="block text-neonGreen font-mono text-[11px] uppercase font-bold tracking-wider">
+                  Article Cover Image
+                </label>
+                
+                {previewCover && (
+                  <div className="h-32 rounded-lg overflow-hidden relative border border-arenaMediumGrey">
+                    <img src={previewCover} alt="Cover Preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
+
+                <div className="relative">
+                  <LinkIcon className="absolute left-2.5 top-2.5 text-gray-500" size={14} />
+                  <input
+                    type="text"
+                    value={form.coverImage}
+                    onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
+                    placeholder="https://images.unsplash.com/..."
+                    className="w-full bg-arenaDarkGrey border border-arenaMediumGrey rounded-lg pl-8 pr-3 py-2 text-white focus:border-neonGreen focus:outline-none text-xs"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  {/* PC File Upload Input Button */}
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handlePcImageUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingPc}
+                    onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                    className="py-2.5 px-3 rounded-lg text-xs font-bold bg-arenaDarkGrey text-white border border-neonGreen hover:bg-neonGreen hover:text-arenaBlack transition-all flex items-center justify-center gap-1.5 shadow-glow disabled:opacity-50"
+                  >
+                    {uploadingPc ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                    {uploadingPc ? "Uploading..." : "Upload Photo from PC"}
+                  </button>
+
+                  {/* Pick from Uploaded Gallery */}
+                  <button
+                    type="button"
+                    onClick={() => setShowGalleryPicker(true)}
+                    className="py-2.5 px-3 rounded-lg text-xs font-bold bg-neonGreen text-arenaBlack border border-neonGreen hover:shadow-glow flex items-center justify-center gap-1.5 shadow-glow"
+                  >
+                    <ImageIcon size={14} /> Pick from Gallery
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-gray-300 font-semibold mb-1">Short Excerpt *</label>
+                <input
+                  type="text"
+                  required
+                  value={form.excerpt}
+                  onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
+                  placeholder="Key summary points..."
                   className="w-full bg-arenaBlack border border-arenaMediumGrey rounded-lg px-3 py-2 text-white focus:border-neonGreen focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-1">Excerpt / Summary *</label>
+                <label className="block text-gray-300 font-semibold mb-1">Full Article Content *</label>
                 <textarea
+                  rows={5}
                   required
-                  rows={2}
-                  value={form.excerpt}
-                  onChange={(e) => setForm({ ...form, excerpt: e.target.value })}
-                  className="w-full bg-arenaBlack border border-arenaMediumGrey rounded-lg px-3 py-2 text-white focus:border-neonGreen focus:outline-none resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-gray-300 font-semibold mb-1">Full Content *</label>
-                <textarea
-                  required
-                  rows={8}
                   value={form.content}
                   onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  className="w-full bg-arenaBlack border border-arenaMediumGrey rounded-lg px-3 py-2 text-white focus:border-neonGreen focus:outline-none resize-none"
+                  placeholder="Write the full blog post content here..."
+                  className="w-full bg-arenaBlack border border-arenaMediumGrey rounded-lg p-2.5 text-white focus:border-neonGreen focus:outline-none leading-relaxed"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-300 font-semibold mb-1">Author</label>
+                  <label className="block text-gray-300 font-semibold mb-1">Author Name</label>
                   <input
                     type="text"
                     value={form.author}
@@ -252,22 +347,11 @@ const AdminBlogs = () => {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-gray-300 font-semibold mb-1">Cover Image URL</label>
-                <input
-                  type="text"
-                  value={form.coverImage}
-                  onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-arenaBlack border border-arenaMediumGrey rounded-lg px-3 py-2 text-white focus:border-neonGreen focus:outline-none"
-                />
-              </div>
-
               <div className="flex justify-end gap-3 pt-4 border-t border-arenaMediumGrey">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 bg-arenaBlack text-gray-400 rounded-lg"
+                  className="px-4 py-2 bg-arenaBlack text-gray-400 rounded-lg font-semibold"
                 >
                   Cancel
                 </button>
@@ -275,13 +359,20 @@ const AdminBlogs = () => {
                   type="submit"
                   className="px-6 py-2 bg-neonGreen text-arenaBlack font-bold rounded-lg hover:shadow-glow"
                 >
-                  {editingId ? "Update Article" : "Publish Article"}
+                  {editingId ? "Save Changes" : "Publish Article"}
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
+
+      {/* Gallery Image Picker Modal */}
+      <GalleryPickerModal
+        isOpen={showGalleryPicker}
+        onClose={() => setShowGalleryPicker(false)}
+        onSelectImage={(url) => setForm((prev) => ({ ...prev, coverImage: url }))}
+      />
     </div>
   );
 };

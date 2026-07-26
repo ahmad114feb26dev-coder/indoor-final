@@ -18,20 +18,20 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp|gif/;
+  const allowedTypes = /jpeg|jpg|png|webp|gif|avif|svg/;
   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = allowedTypes.test(file.mimetype);
+  const isImageMime = file.mimetype ? file.mimetype.startsWith("image/") : true;
 
-  if (extname && mimetype) {
+  if (extname || isImageMime) {
     return cb(null, true);
   } else {
-    cb(new Error("Only image files (jpeg, jpg, png, webp, gif) are allowed!"));
+    cb(new Error("Only image files (JPEG, PNG, WEBP, AVIF, GIF, SVG) are allowed!"));
   }
 };
 
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
   fileFilter: fileFilter,
 });
 

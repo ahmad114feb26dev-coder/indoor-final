@@ -106,158 +106,52 @@ const seedData = async () => {
     const sports = await Sport.insertMany(sportsData);
     console.log(`Seeded ${sports.length} Sports modules.`);
 
-    // 3. Seed Packages (Pro, Best, VIP for each sport)
-    const packagesData = [];
+    // 3. Seed Packages (LANE BOOKING, COACHING SESSION, VIP LOUNGE ACCESS)
+    const cricketSport = sports.find((s) => s.slug === "cricket-nets") || sports[0];
 
-    sports.forEach((s) => {
-      let basePrice = 2500;
-      if (s.slug === "badminton-court") basePrice = 1800;
-      if (s.slug === "bowling-net") basePrice = 2000;
-      if (s.slug === "practice-match-venue") basePrice = 7500;
-
-      packagesData.push(
-        {
-          name: "Pro",
-          sport: s._id,
-          price: basePrice,
-          durationMinutes: s.slotDurationMinutes,
-          features: ["Standard Lane Access", "Basic Equipment (Balls/Shuttles)", "Locker Access"],
-          highlightBadge: null,
-          displayOrder: 1,
-        },
-        {
-          name: "Best",
-          sport: s._id,
-          price: Math.round(basePrice * 1.4),
-          durationMinutes: s.slotDurationMinutes,
-          features: ["Premium Lane Access", "Pro Bats & Gear Provided", "Speed Gun Radar Access", "Complimentary Energy Drinks"],
-          highlightBadge: "Most Popular",
-          displayOrder: 2,
-        },
-        {
-          name: "VIP",
-          sport: s._id,
-          price: Math.round(basePrice * 2.0),
-          durationMinutes: s.slotDurationMinutes,
-          features: ["Exclusive Arena Lane", "Automated Machine Unlimited Balls", "High-Definition Video Match Analysis", "Private VIP Lounge & Refreshments"],
-          highlightBadge: "Premium",
-          displayOrder: 3,
-        }
-      );
-    });
-
-    await Package.insertMany(packagesData);
-    console.log(`Seeded ${packagesData.length} Packages.`);
-
-    // 4. Seed Rolling 14 Days Slots
-    const slotsData = [];
-    const today = new Date();
-
-    for (let d = 0; d < 14; d++) {
-      const slotDate = new Date(today);
-      slotDate.setDate(slotDate.getDate() + d);
-      const dateStr = getYMD(slotDate);
-
-      for (const s of sports) {
-        const duration = s.slotDurationMinutes;
-        const [openH] = s.operatingHours.open.split(":").map(Number);
-        const [closeH] = s.operatingHours.close.split(":").map(Number);
-
-        for (let h = openH; h + Math.floor(duration / 60) <= closeH; h += Math.ceil(duration / 60)) {
-          const startTime = `${h.toString().padStart(2, "0")}:00`;
-          const endH = h + Math.ceil(duration / 60);
-          const endTime = `${endH.toString().padStart(2, "0")}:00`;
-
-          // Randomly mark a few slots booked/blocked for realistic UI testing
-          const isBooked = d === 0 && (h === 18 || h === 19);
-          const isBlocked = d === 1 && h === 14;
-
-          slotsData.push({
-            sport: s._id,
-            date: dateStr,
-            startTime,
-            endTime,
-            isBooked,
-            isBlocked,
-          });
-        }
-      }
-    }
-
-    await Slot.insertMany(slotsData);
-    console.log(`Seeded ${slotsData.length} Slots over 14 days.`);
-
-    // 5. Seed Blogs
-    const blogsData = [
+    const packagesData = [
       {
-        title: "Mastering Indoor Tape-Ball Bowling in Lahore",
-        slug: "mastering-indoor-tape-ball-bowling-in-lahore",
-        excerpt: "Learn how to optimize your pace, swing, and seam position under floodlights in an indoor turf environment.",
-        content: "Indoor cricket requires specialized technique due to turf bounce and wall rebounds. In this article, our senior coaches break down how to grip the tape-ball, maximize your yorker accuracy, and use radar feedback to build speed.",
-        coverImage: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=1000&auto=format&fit=crop",
-        author: "Coach Ahsan Riaz",
-        tags: ["Cricket", "Training", "Lahore"],
-        status: "published",
-        publishedAt: new Date(),
+        name: "LANE BOOKING",
+        sport: cricketSport._id,
+        image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=600&auto=format&fit=crop",
+        price: 2500,
+        durationMinutes: 60,
+        description: "Premium turf lane with full cricket setup, bowling machine available.",
+        features: ["Standard Lane Access", "Basic Gear Provided", "Locker & Shower Access"],
+        highlightBadge: "POPULAR",
+        displayOrder: 1,
       },
       {
-        title: "5 Essential Footwork Drills for Badminton Speed",
-        slug: "5-essential-footwork-drills-for-badminton-speed",
-        excerpt: "Improve your agility and reaction time on synthetic courts with these professional footwork routines.",
-        content: "Badminton is one of the fastest racket sports in the world. Developing crisp footwork allows you to reach the shuttle early and play offensive drops and smashes with precision. Read on for our step-by-step drills.",
-        coverImage: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=1000&auto=format&fit=crop",
-        author: "Instructor Sara Khan",
-        tags: ["Badminton", "Fitness", "Tips"],
-        status: "published",
-        publishedAt: new Date(),
+        name: "COACHING SESSION",
+        sport: cricketSport._id,
+        image: "https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=600&auto=format&fit=crop",
+        price: 5000,
+        durationMinutes: 60,
+        description: "Professional coaching with video analysis and personalized training plans.",
+        features: ["Premium Lane Access", "Pro Coaching & Video Analysis", "Speed Gun Radar Access"],
+        highlightBadge: "PRO",
+        displayOrder: 2,
       },
       {
-        title: "Why Floodlight Night Cricket is Lahore's Favorite Sport",
-        slug: "why-floodlight-night-cricket-is-lahores-favorite-sport",
-        excerpt: "Discover how climate-controlled indoor arenas have transformed nighttime recreational sports in Punjab.",
-        content: "Beat the heat during summer and escape the smog in winter — indoor arena facilities in Lahore offer year-round high-intensity cricket matches under crisp LED floodlighting.",
-        coverImage: "https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=1000&auto=format&fit=crop",
-        author: "Editorial Team",
-        tags: ["Arena", "Lahore Sports", "Community"],
-        status: "published",
-        publishedAt: new Date(),
+        name: "VIP LOUNGE ACCESS",
+        sport: cricketSport._id,
+        image: "https://images.unsplash.com/photo-1538388149542-5e24932d7b98?q=80&w=600&auto=format&fit=crop",
+        price: 3000,
+        durationMinutes: 60,
+        description: "Exclusive lounge with live match streaming, premium seating & refreshments.",
+        features: ["Exclusive VIP Lounge Access", "Live Match Streaming", "Premium Refreshments"],
+        highlightBadge: "VIP",
+        displayOrder: 3,
       },
     ];
 
-    await Blog.insertMany(blogsData);
-    console.log(`Seeded ${blogsData.length} Blog posts.`);
+    const seededPackages = await Package.insertMany(packagesData);
+    console.log(`Seeded ${seededPackages.length} Premium Packages.`);
 
-    // 6. Seed Gallery Images
-    const galleryData = [
-      {
-        imageUrl: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=1000&auto=format&fit=crop",
-        caption: "Floodlit Indoor Cricket Turf Nets",
-        category: "Cricket",
-      },
-      {
-        imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=1000&auto=format&fit=crop",
-        caption: "BWF-Standard Synthetic Badminton Court",
-        category: "Badminton",
-      },
-      {
-        imageUrl: "https://images.unsplash.com/photo-1538388149542-5e24932d7b98?q=80&w=1000&auto=format&fit=crop",
-        caption: "High-Speed Bowling Lanes & Radar Gun",
-        category: "Bowling Net",
-      },
-      {
-        imageUrl: "https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=1000&auto=format&fit=crop",
-        caption: "Practice Match Pitch & Spectator Gallery",
-        category: "Practice Match Venue",
-      },
-    ];
-
-    await GalleryImage.insertMany(galleryData);
-    console.log(`Seeded ${galleryData.length} Gallery images.`);
-
-    console.log("Database Seeding Completed Successfully!");
+    console.log("Seeding complete successfully!");
     process.exit(0);
   } catch (error) {
-    console.error("Error Seeding Database:", error);
+    console.error("Seeding error:", error);
     process.exit(1);
   }
 };

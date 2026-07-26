@@ -12,7 +12,11 @@ const About = () => {
             LAHORE'S PREMIER <span className="text-neonGreen">INDOOR SPORTS ARENA</span>
           </h1>
           <p className="text-gray-300 text-base leading-relaxed">
-            Founded with a vision to provide year-round, climate-controlled athletic facilities, The Crease Arena brings together professional turf nets, BWF badminton courts, and radar bowling lanes under stadium LED floodlights.
+The Crease was founded by two young entrepreneurs who believe sport has the power to transform lives. What began as a shared love for cricket evolved into a mission to create a space where people can grow, compete, connect, and discover their potential regardless of age or skill level.
+Whether you're taking your first swing, sharpening your technique, or training for your next big tournament, our world-class indoor facility is designed to support every step of your journey. With 12 professional turf lanes, 24/7 access, and premium amenities, we've created an environment where dedication meets opportunity.
+At The Crease, we believe cricket teaches far more than runs and wickets. It builds discipline, resilience, confidence, teamwork, and lifelong friendships. Every practice session is a chance to improve, every match is an opportunity to learn, and every player becomes part of a growing community united by a passion for the game.
+Rain or shine, day or night, we're here to ensure your pursuit of excellence never has to pause. Welcome to The Crease where passion finds purpose and every player has a place to belong.
+
           </p>
         </div>
 

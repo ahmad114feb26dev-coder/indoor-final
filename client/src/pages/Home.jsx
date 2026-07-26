@@ -1,172 +1,273 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { sportApi } from "../services/sportApi";
 import Card from "../components/Card";
 import PackageCard from "../components/PackageCard";
-import { Calendar, ArrowRight, ShieldCheck, Zap, Award, Star } from "lucide-react";
+import FeaturesSection from "../components/FeaturesSection";
+import { heroApi } from "../services/heroApi";
+import { sportApi } from "../services/sportApi";
+import api from "../services/api";
+import { Calendar, ArrowRight, Star } from "lucide-react";
+
+const formatImageUrl = (url) => {
+  if (!url) return "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=2000&auto=format&fit=crop";
+  if (url.startsWith("http://localhost:5000")) return url; // already full URL
+  if (url.startsWith("/uploads")) return `http://localhost:5000${url}`;
+  return url;
+};
 
 const Home = () => {
+  const [hero, setHero] = useState({});
   const [sports, setSports] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [premiumCards, setPremiumCards] = useState([]);
 
   useEffect(() => {
-    const fetchSports = async () => {
+    const fetchHeroData = async () => {
+      try {
+        const res = await heroApi.getHero();
+        if (res.success && res.data) {
+          setHero(res.data);
+        }
+      } catch (err) {
+        console.error("Error fetching hero section data:", err);
+      }
+    };
+
+    const fetchSportsData = async () => {
       try {
         const res = await sportApi.getSports();
-        if (res.success) {
+        if (res.success && res.data.length > 0) {
           setSports(res.data);
         }
       } catch (err) {
-        console.error("Error fetching sports:", err);
-      } finally {
-        setLoading(false);
+        console.error("Error fetching sports data:", err);
       }
     };
-    fetchSports();
+
+    const fetchPremiumCards = async () => {
+      try {
+        const res = await api.get("/premium-cards");
+        if (res.data.success && res.data.data.length > 0) {
+          setPremiumCards(res.data.data);
+        }
+      } catch (err) {
+        console.error("Error fetching premium cards:", err);
+      }
+    };
+
+    fetchHeroData();
+    fetchSportsData();
+    fetchPremiumCards();
   }, []);
 
+  // scroll helpers removed — grid layout used instead
+
+  // Default fallback stats matching verbatim user directive
+  const defaultStats = [
+    { value: "12", label: "Pro Turf Lanes", sublabel: "High-density synthetic pitch fields" },
+    { value: "24/7", label: "Open Access", sublabel: "Floodlit daytime & night match slots" },
+    { value: "4.9", label: "Player Rating", sublabel: "Rated by 1,200+ active athletes" },
+  ];
+
+  // Static fallback if API not yet loaded
   const samplePackages = [
     {
-      name: "Pro",
+      name: "LANE BOOKING",
       price: 2500,
       durationMinutes: 60,
+      description: "Premium turf lane with full cricket setup, bowling machine available.",
       features: ["Standard Lane Access", "Basic Gear Provided", "Locker & Shower Access"],
-      highlightBadge: null,
+      highlightBadge: "POPULAR",
+      isSelected: false,
+      image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=600&auto=format&fit=crop",
     },
     {
-      name: "Best",
-      price: 3500,
-      durationMinutes: 60,
-      features: ["Premium Lane Access", "Pro Gear Included", "Speed Gun Radar Access", "Complimentary Drinks"],
-      highlightBadge: "Most Popular",
-    },
-    {
-      name: "VIP",
+      name: "COACHING SESSION",
       price: 5000,
       durationMinutes: 60,
-      features: ["Exclusive VIP Arena Lane", "Automated Machine Unlimited Balls", "HD Video Match Recording", "Private Lounge Access"],
-      highlightBadge: "Premium",
+      description: "Professional coaching with video analysis and personalized training plans.",
+      features: ["Premium Lane Access", "Pro Coaching & Video Analysis", "Speed Gun Radar Access"],
+      highlightBadge: "PRO",
+      isSelected: true,
+      image: "https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=600&auto=format&fit=crop",
+    },
+    {
+      name: "VIP LOUNGE ACCESS",
+      price: 3000,
+      durationMinutes: 60,
+      description: "Exclusive lounge with live match streaming, premium seating & refreshments.",
+      features: ["Exclusive VIP Lounge Access", "Live Match Streaming", "Premium Refreshments"],
+      highlightBadge: "VIP",
+      isSelected: false,
+      image: "https://images.unsplash.com/photo-1538388149542-5e24932d7b98?q=80&w=600&auto=format&fit=crop",
     },
   ];
 
+  // Use live DB cards if loaded, else static fallback
+  const packagesToDisplay = premiumCards.length > 0 ? premiumCards : samplePackages;
+
+  // Default fallback items if database is empty
+  const defaultModules = [
+    {
+      variant: "cricket",
+      title: "Cricket Nets",
+      description: "High-density synthetic cricket turf nets with automated bowling machines and LED stadium floodlights.",
+      price: "Rs. 2,500",
+      duration: "60 mins",
+      image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=1000&auto=format&fit=crop",
+      slug: "cricket-nets",
+      ctaText: "Book Cricket Net",
+    },
+    {
+      variant: "badminton",
+      title: "Badminton Court",
+      description: "BWF-standard synthetic rubberized courts with anti-glare overhead lighting and climate control.",
+      price: "Rs. 1,800",
+      duration: "60 mins",
+      image: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=1000&auto=format&fit=crop",
+      slug: "badminton-court",
+      ctaText: "Book Badminton",
+    },
+    {
+      variant: "bowling",
+      title: "Bowling Net",
+      description: "Dedicated fast-bowling & spin-bowling lanes equipped with digital radar speed sensors.",
+      price: "Rs. 2,000",
+      duration: "60 mins",
+      image: "https://images.unsplash.com/photo-1538388149542-5e24932d7b98?q=80&w=1000&auto=format&fit=crop",
+      slug: "bowling-net",
+      ctaText: "Book Bowling Lane",
+    },
+    {
+      variant: "practice",
+      title: "Practice Match Venue",
+      description: "Full indoor arena booking for 6v6 or 8v8 tape-ball & leather-ball practice matches with electronic scoreboard.",
+      price: "Rs. 7,500",
+      duration: "120 mins",
+      image: "https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=1000&auto=format&fit=crop",
+      slug: "practice-match-venue",
+      ctaText: "Book Practice Match",
+    },
+  ];
+
+  // Dynamic modules from MongoDB — price comes directly from sport.price
+  const displayModules = sports.length > 0
+    ? sports.map((s) => {
+        const defaultCover = s.slug.includes("badminton")
+          ? defaultModules[1].image
+          : s.slug.includes("bowling")
+          ? defaultModules[2].image
+          : s.slug.includes("practice")
+          ? defaultModules[3].image
+          : defaultModules[0].image;
+
+        const priceDisplay = s.price && s.price > 0
+          ? `Rs. ${s.price.toLocaleString()}`
+          : s.slug === "badminton-court" ? "Rs. 1,800"
+          : s.slug === "bowling-net" ? "Rs. 2,000"
+          : s.slug === "practice-match-venue" ? "Rs. 7,500"
+          : "Rs. 2,500";
+
+        return {
+          variant: s.slug.includes("badminton")
+            ? "badminton"
+            : s.slug.includes("bowling")
+            ? "bowling"
+            : s.slug.includes("practice")
+            ? "practice"
+            : "cricket",
+          title: s.name,
+          description: s.description || "State-of-the-art turf, stadium-grade floodlights, and automated slot scheduling.",
+          price: priceDisplay,
+          duration: `${s.slotDurationMinutes || 60} mins`,
+          image: formatImageUrl(s.coverImage) || defaultCover,
+          slug: s.slug,
+          ctaText: `Book ${s.name}`,
+        };
+      })
+    : defaultModules;
+
+  const displayStats = (hero.stats && hero.stats.length > 0) ? hero.stats : defaultStats;
+
   return (
-    <div className="bg-arenaBlack text-white min-h-screen">
-      {/* 1. HERO SECTION MATCHING REFERENCE IMAGE EXACTLY */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden border-b border-arenaMediumGrey">
-        {/* Background Cricket Player Image with Dark Overlay */}
+    <div className="bg-arenaBlack text-white min-h-screen font-body">
+      {/* 1. HERO SECTION ALIGNED PERFECTLY WITH NAVBAR LOGO */}
+      <section className="relative min-h-[calc(100vh-80px)] lg:h-[calc(100vh-80px)] flex flex-col justify-center overflow-hidden border-b border-arenaMediumGrey py-6 lg:py-0">
+        {/* Background Image with Overlay */}
         <div className="absolute inset-0 z-0">
           <img
-            src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=2000&auto=format&fit=crop"
-            alt="Cricket Batsman Background"
-            className="w-full h-full object-cover object-right opacity-40 scale-105"
+            src={formatImageUrl(hero.bgImage)}
+            alt="Arena Hero Background"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=2000&auto=format&fit=crop";
+            }}
+            className="w-full h-full object-cover object-center opacity-40 scale-105 transition-all duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-arenaBlack via-arenaBlack/90 to-arenaBlack/40" />
           <div className="absolute inset-0 bg-floodlight-radial opacity-70 pointer-events-none" />
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-8 space-y-8">
-            {/* Top Pill Badge matching screenshot */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-arenaDarkGrey/80 border border-arenaMediumGrey text-neonGreen text-xs font-semibold tracking-wide backdrop-blur-md">
-              <Star size={14} className="fill-neonGreen text-neonGreen" />
-              <span>Premium Indoor Cricket Experience</span>
+        {/* CONTAINER ALIGNED PERFECTLY WITH NAVBAR LOGO (max-w-7xl mx-auto px-4 sm:px-6 lg:px-8) */}
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6 sm:space-y-8">
+          <div className="max-w-3xl space-y-4 sm:space-y-5 text-left">
+            {/* Top Pill Badge */}
+            <div>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-arenaDarkGrey/80 border border-arenaMediumGrey text-neonGreen text-xs font-semibold tracking-wide backdrop-blur-md">
+                <Star size={13} className="fill-neonGreen text-neonGreen" />
+                <span>{hero.badgeText || "Premium Indoor Cricket Experience"}</span>
+              </div>
             </div>
 
-            {/* Main Heading matching screenshot typography & green glow */}
-            <div className="space-y-1">
-              <h1 className="font-display text-6xl sm:text-8xl lg:text-[6.5rem] tracking-tight uppercase text-white font-black leading-none">
-                STEP UP TO
+            {/* Dynamic Main Heading */}
+            <div className="space-y-0.5">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl tracking-tight uppercase text-white font-black leading-none">
+                {hero.titleLine1 || "STEP UP TO"}
               </h1>
-              <h1 className="font-display text-6xl sm:text-8xl lg:text-[6.5rem] tracking-tight uppercase text-neonGreen font-black leading-none drop-shadow-[0_0_35px_rgba(57,255,20,0.65)]">
-                THE CREASE
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl tracking-tight uppercase text-neonGreen font-black leading-none drop-shadow-[0_0_30px_rgba(58,229,127,0.65)]">
+                {hero.titleLine2 || "THE CREASE"}
               </h1>
             </div>
 
-            {/* Subheading Paragraph matching screenshot copy */}
-            <p className="text-gray-300 text-lg sm:text-xl max-w-2xl font-normal leading-relaxed">
-              State-of-the-art turf, stadium-grade lighting, and instant slot booking. Train, compete, and play your best game any hour of the day.
+            {/* Subheading Paragraph */}
+            <p className="text-gray-300 text-sm sm:text-base max-w-xl font-normal leading-relaxed">
+              {hero.description || "State-of-the-art turf, stadium-grade lighting, and instant slot booking. Train, compete, and play your best game any hour of the day."}
             </p>
 
-            {/* Pill CTA Buttons matching screenshot */}
-            <div className="pt-2 flex flex-wrap items-center gap-4">
+            {/* Pill CTA Buttons */}
+            <div className="pt-1 flex flex-wrap items-center gap-3">
               <Link
                 to="/booking"
-                className="px-8 py-4 rounded-full bg-neonGreen text-arenaBlack font-bold text-base hover:shadow-glow-lg hover:scale-105 transition-all flex items-center justify-center gap-2"
+                className="px-6 py-3 rounded-full bg-neonGreen text-arenaBlack font-bold text-sm hover:shadow-glow-lg hover:scale-105 transition-all flex items-center justify-center gap-2"
               >
-                Book Your Slot Now <ArrowRight size={18} />
+                {hero.ctaButtonText || "Book Your Slot Now"} <ArrowRight size={16} />
               </Link>
               <Link
                 to="/gallery"
-                className="px-8 py-4 rounded-full bg-arenaDarkGrey/80 border border-arenaMediumGrey text-white font-bold text-base hover:border-neonGreen hover:text-neonGreen transition-all backdrop-blur-md"
+                className="px-8 py-3 rounded-full bg-arenaDarkGrey/80 border border-arenaMediumGrey text-white font-bold text-sm hover:border-neonGreen hover:text-neonGreen transition-all backdrop-blur-md"
               >
-                View Gallery
+                {hero.secondaryButtonText || "View Gallery"}
               </Link>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Cricket Ball Seam Stitch Divider */}
-      <div className="seam-divider"></div>
-
-      {/* 2. SPORTS MODULES HIGHLIGHTS */}
-      <section className="py-20 bg-arenaDarkGrey">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center space-y-3">
-            <span className="text-xs text-neonGreen font-mono uppercase tracking-widest">[ ARENA MODULES ]</span>
-            <h2 className="font-display text-4xl sm:text-5xl uppercase tracking-wider text-white">
-              CHOOSE YOUR SPORTS ARENA
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto text-sm">
-              Each module is custom engineered for peak athletic performance — featuring professional turf, equipment, and automated slot scheduling.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card
-              variant="cricket"
-              title="Cricket Nets"
-              description="High-density synthetic cricket turf nets with automated bowling machines and LED stadium floodlights."
-              price="Rs. 2,500"
-              duration="60 min slot"
-              image="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=1000&auto=format&fit=crop"
-              slug="cricket-nets"
-              ctaText="Book Cricket Net"
-            />
-
-            <Card
-              variant="badminton"
-              title="Badminton Court"
-              description="BWF-standard synthetic rubberized courts with anti-glare overhead lighting and climate control."
-              price="Rs. 1,800"
-              duration="60 min court"
-              image="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=1000&auto=format&fit=crop"
-              slug="badminton-court"
-              ctaText="Book Badminton"
-            />
-
-            <Card
-              variant="bowling"
-              title="Bowling Net"
-              description="Dedicated fast-bowling & spin-bowling lanes equipped with digital radar speed sensors."
-              price="Rs. 2,000"
-              duration="60 min lane"
-              image="https://images.unsplash.com/photo-1538388149542-5e24932d7b98?q=80&w=1000&auto=format&fit=crop"
-              slug="bowling-net"
-              ctaText="Book Bowling Lane"
-            />
-
-            {/* Practice Match Venue — Full width feature card */}
-            <Card
-              variant="practice"
-              title="Practice Match Venue"
-              description="Full arena booking for 6v6 or 8v8 tape-ball & leather-ball practice matches. High ceilings, electronic scoreboard, and spectator seating gallery."
-              price="Rs. 7,500"
-              duration="120 min arena"
-              image="https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=1000&auto=format&fit=crop"
-              slug="practice-match-venue"
-              ctaText="Book Practice Match"
-            />
+          {/* 3 HERO STAT CARDS - ALIGNED TO LEFT EDGE */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+            {displayStats.map((st, idx) => (
+              <div
+                key={idx}
+                className="bg-arenaDarkGrey/90 border border-arenaMediumGrey/80 hover:border-neonGreen/60 rounded-2xl p-4 backdrop-blur-md transition-all shadow-2xl flex flex-col items-center justify-center text-center space-y-1 group hover:-translate-y-1"
+              >
+                <span className="font-display text-3xl sm:text-4xl font-black text-neonGreen drop-shadow-[0_0_18px_rgba(58,229,127,0.65)] tracking-tight">
+                  {st.value}
+                </span>
+                <span className="font-display font-bold text-xs uppercase text-white tracking-wide group-hover:text-neonGreen transition-colors">
+                  {st.label}
+                </span>
+                <p className="text-[10px] text-gray-400 font-body leading-relaxed max-w-[200px] line-clamp-2">
+                  {st.sublabel}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -174,82 +275,83 @@ const Home = () => {
       {/* Cricket Ball Seam Stitch Divider */}
       <div className="seam-divider"></div>
 
-      {/* 3. PRICING TIERS PREVIEW */}
+      {/* 2. PACKAGES SECTION - STRICTLY 3 CARDS */}
       <section className="py-20 bg-arenaBlack">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center space-y-3">
-            <span className="text-xs text-neonGreen font-mono uppercase tracking-widest">[ FLEXIBLE TIERS ]</span>
-            <h2 className="font-display text-4xl sm:text-5xl uppercase tracking-wider text-white">
-              TRANSPARENT PRICING PACKAGES
+          <div className="text-center space-y-2">
+            <span className="text-xs font-mono font-bold text-neonGreen uppercase tracking-widest block">
+              OUR SERVICES
+            </span>
+            <h2 className="font-display text-5xl sm:text-6xl font-extrabold uppercase tracking-tight text-white">
+              PREMIUM PACKAGES
             </h2>
             <p className="text-gray-400 max-w-2xl mx-auto text-sm">
-              Choose from Pro, Best, and VIP packages — tailored for individual practice, team matches, or VIP coaching sessions.
+              Choose from our range of world-class indoor cricket experiences tailored for every player.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch pt-4">
-            {samplePackages.map((pkg, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch pt-4">
+            {packagesToDisplay.map((pkg, index) => (
               <PackageCard
-                key={index}
+                key={pkg._id || index}
                 packageData={pkg}
-                isSelected={pkg.name === "Best"}
-                onSelect={() => {}}
+                isSelected={pkg.isSelected || index === 1}
+                onSelect={null}
               />
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="text-center pt-6">
-            <Link
-              to="/booking"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-neonGreen text-arenaBlack font-bold text-sm hover:shadow-glow transition-all"
-            >
-              Customize & Select Package in Booking Engine <ArrowRight size={16} />
-            </Link>
+      {/* Cricket Ball Seam Stitch Divider */}
+      <div className="seam-divider"></div>
+
+      {/* 3. WORLD-CLASS SPORTS ARENAS — 4-COLUMN GRID */}
+      <section className="py-24 bg-arenaDarkGrey relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-neonGreen/10 blur-[120px] rounded-full pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-10">
+          <div className="space-y-2 text-left">
+            <span className="text-xs font-mono font-bold text-neonGreen uppercase tracking-widest block">
+              [ {displayModules.length} ACTIVE ARENA MODULES ]
+            </span>
+            <h2 className="font-display text-4xl sm:text-6xl font-black uppercase tracking-tight text-white">
+              World-Class Sports Arenas
+            </h2>
+            <p className="text-gray-400 max-w-xl text-sm">
+              Browse through all our active sports turfs and custom created modules.
+            </p>
+          </div>
+
+          {/* 4-column responsive grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {displayModules.map((module, idx) => (
+              <Card
+                key={module.slug || idx}
+                variant={module.variant}
+                title={module.title}
+                description={module.description}
+                price={module.price}
+                duration={module.duration}
+                image={module.image}
+                slug={module.slug}
+                ctaText={module.ctaText}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 4. WHY CHOOSE THE CREASE ARENA */}
-      <section className="py-20 bg-arenaDarkGrey border-t border-arenaMediumGrey">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-2xl bg-arenaBlack border border-arenaMediumGrey space-y-4 hover:border-neonGreen transition-all">
-              <div className="w-12 h-12 rounded-xl bg-neonGreen/10 border border-neonGreen flex items-center justify-center">
-                <ShieldCheck className="text-neonGreen" size={28} />
-              </div>
-              <h3 className="font-display text-2xl uppercase tracking-wide text-white">Instant Lock Booking</h3>
-              <p className="text-sm text-gray-400 leading-relaxed">
-                Our atomic slot generator prevents double-bookings. Select your date and time, lock your court instantly, and pay at the venue.
-              </p>
-            </div>
+      {/* Cricket Ball Seam Stitch Divider */}
+      <div className="seam-divider"></div>
 
-            <div className="p-8 rounded-2xl bg-arenaBlack border border-arenaMediumGrey space-y-4 hover:border-neonGreen transition-all">
-              <div className="w-12 h-12 rounded-xl bg-neonGreen/10 border border-neonGreen flex items-center justify-center">
-                <Zap className="text-neonGreen" size={28} />
-              </div>
-              <h3 className="font-display text-2xl uppercase tracking-wide text-white">Pro LED Stadium Lighting</h3>
-              <p className="text-sm text-gray-400 leading-relaxed">
-                High-lumen, shadowless floodlighting gives players crystal clear visibility for fast bowling, batting shots, and badminton smashes.
-              </p>
-            </div>
-
-            <div className="p-8 rounded-2xl bg-arenaBlack border border-arenaMediumGrey space-y-4 hover:border-neonGreen transition-all">
-              <div className="w-12 h-12 rounded-xl bg-neonGreen/10 border border-neonGreen flex items-center justify-center">
-                <Award className="text-neonGreen" size={28} />
-              </div>
-              <h3 className="font-display text-2xl uppercase tracking-wide text-white">Radar & Video Tech</h3>
-              <p className="text-sm text-gray-400 leading-relaxed">
-                Track ball velocity with pitch radar sensors and review your stroke play with optional high-definition video playback analysis.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 4. FEATURES SECTION */}
+      <FeaturesSection />
 
       {/* 5. CALL TO ACTION BAND */}
       <section className="py-16 bg-neonGreen text-arenaBlack relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 text-center space-y-6 relative z-10">
-          <h2 className="font-display text-4xl sm:text-6xl uppercase tracking-wider">
+          <h2 className="font-display text-4xl sm:text-6xl uppercase tracking-wider font-extrabold">
             READY TO STEP ONTO THE PITCH?
           </h2>
           <p className="text-lg font-medium text-arenaBlack/80 max-w-2xl mx-auto">

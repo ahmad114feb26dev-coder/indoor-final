@@ -28,6 +28,14 @@ export const adminApi = {
     const res = await api.post("/admin/slots/bulk-generate", data);
     return res.data;
   },
+  createSingleSlot: async (data) => {
+    const res = await api.post("/admin/slots/single", data);
+    return res.data;
+  },
+  clearUnbookedSlots: async (data) => {
+    const res = await api.post("/admin/slots/clear-unbooked", data);
+    return res.data;
+  },
   toggleBlockSlot: async (id) => {
     const res = await api.put(`/admin/slots/${id}/toggle-block`);
     return res.data;
@@ -43,11 +51,17 @@ export const adminApi = {
     return res.data;
   },
   createSport: async (data) => {
-    const res = await api.post("/admin/sports", data);
+    const isFormData = data instanceof FormData;
+    const res = await api.post("/admin/sports", data, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
     return res.data;
   },
   updateSport: async (id, data) => {
-    const res = await api.put(`/admin/sports/${id}`, data);
+    const isFormData = data instanceof FormData;
+    const res = await api.put(`/admin/sports/${id}`, data, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
     return res.data;
   },
   deleteSport: async (id) => {
@@ -57,15 +71,41 @@ export const adminApi = {
 
   // Packages
   createPackage: async (data) => {
-    const res = await api.post("/admin/packages", data);
+    const isFormData = data instanceof FormData;
+    const res = await api.post("/admin/packages", data, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
     return res.data;
   },
   updatePackage: async (id, data) => {
-    const res = await api.put(`/admin/packages/${id}`, data);
+    const isFormData = data instanceof FormData;
+    const res = await api.put(`/admin/packages/${id}`, data, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
     return res.data;
   },
   deletePackage: async (id) => {
     const res = await api.delete(`/admin/packages/${id}`);
+    return res.data;
+  },
+
+  // Features / Amenities
+  createFeature: async (data) => {
+    const isFormData = data instanceof FormData;
+    const res = await api.post("/admin/features", data, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
+    return res.data;
+  },
+  updateFeature: async (id, data) => {
+    const isFormData = data instanceof FormData;
+    const res = await api.put(`/admin/features/${id}`, data, {
+      headers: isFormData ? { "Content-Type": "multipart/form-data" } : {},
+    });
+    return res.data;
+  },
+  deleteFeature: async (id) => {
+    const res = await api.delete(`/admin/features/${id}`);
     return res.data;
   },
 
@@ -98,6 +138,10 @@ export const adminApi = {
   },
 
   // Gallery
+  getGallery: async (category) => {
+    const res = await api.get("/gallery", { params: { category } });
+    return res.data;
+  },
   uploadGalleryImage: async (formData) => {
     const res = await api.post("/admin/gallery", formData, {
       headers: { "Content-Type": "multipart/form-data" },
@@ -120,6 +164,18 @@ export const adminApi = {
   },
   deleteMessage: async (id) => {
     const res = await api.delete(`/admin/messages/${id}`);
+    return res.data;
+  },
+
+  // Hero Section
+  getHero: async () => {
+    const res = await api.get("/hero");
+    return res.data;
+  },
+  updateHero: async (formData) => {
+    const res = await api.put("/admin/hero", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return res.data;
   },
 };

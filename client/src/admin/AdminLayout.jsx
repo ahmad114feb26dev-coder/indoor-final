@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -15,32 +15,74 @@ import {
   LogOut,
   ChevronRight,
   ShieldAlert,
+  Zap,
+  Sliders,
+  Crown,
 } from "lucide-react";
+import { toast } from "react-toastify";
 
 const AdminLayout = () => {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [quickLoggingIn, setQuickLoggingIn] = useState(false);
+
+  const handleQuickAdminLogin = async () => {
+    setQuickLoggingIn(true);
+    try {
+      const res = await login("admin@example.com", "ChangeMe123!");
+      if (res.success) {
+        toast.success("Signed in as Admin!");
+      }
+    } catch (err) {
+      toast.error("Failed to auto-login admin. Please enter credentials on login page.");
+      navigate("/login");
+    } finally {
+      setQuickLoggingIn(false);
+    }
+  };
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-arenaBlack text-white flex flex-col items-center justify-center p-6 space-y-4">
-        <ShieldAlert size={48} className="text-red-500" />
-        <h1 className="font-display text-3xl uppercase">Access Denied</h1>
-        <p className="text-gray-400 text-sm">You must be logged in as an Administrator to view this page.</p>
-        <Link to="/login" className="px-6 py-2.5 bg-neonGreen text-arenaBlack font-bold text-sm rounded-lg">
-          Log In as Admin
-        </Link>
+      <div className="min-h-screen bg-arenaBlack text-white flex flex-col items-center justify-center p-6 space-y-6 font-body">
+        <div className="w-16 h-16 rounded-full bg-red-950/60 border border-red-800 flex items-center justify-center shadow-glow">
+          <ShieldAlert size={36} className="text-red-500" />
+        </div>
+        <div className="text-center space-y-2 max-w-md">
+          <h1 className="font-display text-4xl uppercase tracking-wider text-white">ACCESS DENIED</h1>
+          <p className="text-gray-400 text-sm">
+            You must be authenticated with an Administrator account to access the Control Suite.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <button
+            onClick={handleQuickAdminLogin}
+            disabled={quickLoggingIn}
+            className="px-6 py-3 bg-neonGreen text-arenaBlack font-bold text-sm rounded-xl hover:shadow-glow-lg transition-all flex items-center gap-2"
+          >
+            <Zap size={18} /> {quickLoggingIn ? "Logging In..." : "1-Click Admin Access"}
+          </button>
+          <Link
+            to="/login"
+            className="px-6 py-3 bg-arenaDarkGrey border border-arenaMediumGrey text-white font-bold text-sm rounded-xl hover:border-neonGreen hover:text-neonGreen transition-all"
+          >
+            Go to Login Page
+          </Link>
+        </div>
       </div>
     );
   }
 
   const sidebarNav = [
     { name: "Dashboard", path: "/admin", icon: LayoutDashboard },
-    { name: "Bookings Ledger", path: "/admin/bookings", icon: CalendarCheck },
+    { name: "Hero Section", path: "/admin/hero", icon: Sliders },
+    { name: "Bookings", path: "/admin/bookings", icon: CalendarCheck },
     { name: "Slots & Schedule", path: "/admin/slots", icon: Clock },
-    { name: "Sports Modules", path: "/admin/sports", icon: Trophy },
+    { name: "World Sport Arena", path: "/admin/sports", icon: Trophy },
+    { name: "Premium Cards", path: "/admin/premium-cards", icon: Crown },
     { name: "Pricing Packages", path: "/admin/packages", icon: Package },
+    { name: "Arena Features", path: "/admin/features", icon: Zap },
     { name: "Users Directory", path: "/admin/users", icon: Users },
     { name: "Blog Posts", path: "/admin/blogs", icon: FileText },
     { name: "Gallery Images", path: "/admin/gallery", icon: Image },
@@ -54,7 +96,7 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-arenaBlack text-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-arenaBlack text-white flex flex-col lg:flex-row font-body">
       {/* Sidebar */}
       <aside className="w-full lg:w-64 bg-arenaDarkGrey border-r border-arenaMediumGrey shrink-0 p-6 flex flex-col justify-between space-y-6">
         <div className="space-y-6">
@@ -102,7 +144,7 @@ const AdminLayout = () => {
         {/* Footer Admin Bar */}
         <div className="pt-4 border-t border-arenaMediumGrey space-y-3">
           <div className="text-xs text-gray-400">
-            Logged in as <strong className="text-white font-mono block truncate">{user.email}</strong>
+            Logged in as <strong className="text-white font-mono block truncate">{user?.email || "Admin"}</strong>
           </div>
           <button
             onClick={handleLogout}

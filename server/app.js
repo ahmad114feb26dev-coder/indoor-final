@@ -19,6 +19,9 @@ const blogRoutes = require("./routes/blogRoutes");
 const galleryRoutes = require("./routes/galleryRoutes");
 const contactRoutes = require("./routes/contactRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const heroRoutes = require("./routes/heroRoutes");
+const featureRoutes = require("./routes/featureRoutes");
+const premiumCardRoutes = require("./routes/premiumCardRoutes");
 
 const app = express();
 
@@ -34,8 +37,8 @@ app.use(mongoSanitize());
 app.use(generalLimiter);
 
 // Parsers & Logging
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use(cookieParser());
 if (process.env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
@@ -54,6 +57,9 @@ app.use("/api/blogs", blogRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/hero", heroRoutes);
+app.use("/api/features", featureRoutes);
+app.use("/api/premium-cards", premiumCardRoutes);
 
 // Health Check
 app.get("/api/health", (req, res) => {

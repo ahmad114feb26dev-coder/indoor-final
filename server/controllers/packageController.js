@@ -23,12 +23,34 @@ exports.getPackages = asyncHandler(async (req, res) => {
 
 // Admin Controllers
 exports.createPackage = asyncHandler(async (req, res) => {
-  const pkg = await Package.create(req.body);
+  let packageData = { ...req.body };
+  if (req.file) {
+    packageData.image = `/uploads/${req.file.filename}`;
+  }
+  if (typeof packageData.features === "string") {
+    try {
+      packageData.features = JSON.parse(packageData.features);
+    } catch (e) {
+      packageData.features = packageData.features.split(",").map((f) => f.trim()).filter(Boolean);
+    }
+  }
+  const pkg = await Package.create(packageData);
   res.status(201).json({ success: true, data: pkg });
 });
 
 exports.updatePackage = asyncHandler(async (req, res) => {
-  const pkg = await Package.findByIdAndUpdate(req.params.id, req.body, {
+  let packageData = { ...req.body };
+  if (req.file) {
+    packageData.image = `/uploads/${req.file.filename}`;
+  }
+  if (typeof packageData.features === "string") {
+    try {
+      packageData.features = JSON.parse(packageData.features);
+    } catch (e) {
+      packageData.features = packageData.features.split(",").map((f) => f.trim()).filter(Boolean);
+    }
+  }
+  const pkg = await Package.findByIdAndUpdate(req.params.id, packageData, {
     new: true,
     runValidators: true,
   });

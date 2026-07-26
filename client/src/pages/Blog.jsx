@@ -1,17 +1,55 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { blogApi } from "../services/blogApi";
-import { Calendar, User, ArrowRight } from "lucide-react";
+import { Calendar, User, ArrowRight, BookOpen } from "lucide-react";
+
+const defaultArticles = [
+  {
+    _id: "default-1",
+    title: "Mastering the Tape-Ball Bounce in Indoor Nets",
+    slug: "mastering-tape-ball-bounce",
+    excerpt: "Essential seam control and pitch adjustment techniques for maximum performance inside synthetic indoor lanes.",
+    coverImage: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?q=80&w=800&auto=format&fit=crop",
+    author: "The Crease Team",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    _id: "default-2",
+    title: "Pro Rubberized Badminton Mat Technology",
+    slug: "badminton-mat-technology",
+    excerpt: "Why BWF-certified multi-layer synthetic court mats enhance player shock absorption and agility.",
+    coverImage: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=800&auto=format&fit=crop",
+    author: "Arena Sports Specialist",
+    createdAt: new Date().toISOString(),
+  },
+  {
+    _id: "default-3",
+    title: "Fast-Bowling Speed Tracking & Radar Analytics",
+    slug: "fast-bowling-speed-tracking",
+    excerpt: "How digital speed radar sensors inside our bowling lanes help bowlers increase pace and accuracy.",
+    coverImage: "https://images.unsplash.com/photo-1512716676800-4b2a48f4bf00?q=80&w=800&auto=format&fit=crop",
+    author: "Head Coach Imran",
+    createdAt: new Date().toISOString(),
+  },
+];
+
+const formatImageUrl = (url, fallback) => {
+  if (!url) return fallback;
+  if (url.startsWith("/uploads")) {
+    return `http://localhost:5000${url}`;
+  }
+  return url;
+};
 
 const Blog = () => {
-  const [blogs, setBlogs] = useState([]);
+  const [blogs, setBlogs] = useState(defaultArticles);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
         const res = await blogApi.getBlogs();
-        if (res.success) {
+        if (res.success && res.data.length > 0) {
           setBlogs(res.data);
         }
       } catch (err) {
@@ -24,13 +62,13 @@ const Blog = () => {
   }, []);
 
   return (
-    <div className="bg-arenaBlack text-white min-h-screen py-12">
+    <div className="bg-arenaBlack text-white min-h-screen py-12 font-body">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="text-xs text-neonGreen font-mono uppercase tracking-widest">[ INSIGHTS & ARTICLES ]</span>
-          <h1 className="font-display text-4xl sm:text-6xl uppercase tracking-wider text-white">
-            ARENA BLOG & <span className="text-neonGreen">COACHING TIPS</span>
+          <h1 className="font-display text-4xl sm:text-6xl uppercase tracking-wider text-white font-black">
+            ARENA BLOG & <span className="text-neonGreen drop-shadow-glow">COACHING TIPS</span>
           </h1>
           <p className="text-gray-400 max-w-xl mx-auto text-sm">
             Read expert technique guides, training tips, and updates from the indoor sports scene in Lahore.
@@ -38,40 +76,39 @@ const Blog = () => {
         </div>
 
         {/* Blog Grid */}
-        {loading ? (
-          <div className="p-12 text-center text-neonGreen font-display text-xl">
-            Loading Blog Posts...
-          </div>
-        ) : blogs.length === 0 ? (
-          <div className="p-12 text-center bg-arenaDarkGrey rounded-xl border border-arenaMediumGrey text-gray-400">
-            No published blog posts available yet.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogs.map((blog) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {blogs.map((blog, idx) => {
+            const fallback = defaultArticles[idx % defaultArticles.length].coverImage;
+            const cover = formatImageUrl(blog.coverImage, fallback);
+            const targetId = blog._id || blog.slug || "default-1";
+
+            return (
               <div
-                key={blog._id}
-                className="bg-arenaDarkGrey border border-arenaMediumGrey rounded-2xl overflow-hidden hover:border-neonGreen/60 transition-all flex flex-col justify-between group"
+                key={blog._id || idx}
+                className="bg-arenaDarkGrey border border-arenaMediumGrey rounded-2xl overflow-hidden hover:border-neonGreen/80 transition-all flex flex-col justify-between group shadow-xl hover:-translate-y-1"
               >
                 <div>
-                  {blog.coverImage && (
-                    <div className="h-48 overflow-hidden relative">
-                      <img
-                        src={blog.coverImage}
-                        alt={blog.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  )}
+                  <div className="h-52 overflow-hidden relative bg-arenaBlack">
+                    <img
+                      src={cover}
+                      alt={blog.title}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = fallback;
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-arenaDarkGrey via-transparent to-transparent" />
+                  </div>
 
                   <div className="p-6 space-y-3">
                     <div className="flex items-center gap-4 text-xs text-gray-400 font-mono">
                       <span className="flex items-center gap-1">
-                        <User size={12} className="text-neonGreen" /> {blog.author}
+                        <User size={12} className="text-neonGreen" /> {blog.author || "The Crease Team"}
                       </span>
                       <span className="flex items-center gap-1">
                         <Calendar size={12} className="text-neonGreen" />
-                        {new Date(blog.publishedAt).toLocaleDateString("en-US", {
+                        {new Date(blog.createdAt || blog.publishedAt || Date.now()).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
@@ -79,11 +116,11 @@ const Blog = () => {
                       </span>
                     </div>
 
-                    <h2 className="font-display text-2xl uppercase tracking-wide text-white group-hover:text-neonGreen transition-colors">
+                    <h2 className="font-display text-2xl uppercase tracking-wide text-white font-extrabold group-hover:text-neonGreen transition-colors line-clamp-2">
                       {blog.title}
                     </h2>
 
-                    <p className="text-sm text-gray-300 line-clamp-3 leading-relaxed">
+                    <p className="text-xs text-gray-300 line-clamp-3 leading-relaxed">
                       {blog.excerpt}
                     </p>
                   </div>
@@ -91,16 +128,16 @@ const Blog = () => {
 
                 <div className="p-6 pt-0">
                   <Link
-                    to={`/blog/${blog.slug}`}
-                    className="inline-flex items-center gap-2 text-sm font-bold text-neonGreen hover:underline"
+                    to={`/blog/${targetId}`}
+                    className="inline-flex items-center gap-2 text-xs font-bold font-mono uppercase text-neonGreen group-hover:translate-x-1 transition-transform"
                   >
                     Read Full Article <ArrowRight size={16} />
                   </Link>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
     </div>
   );

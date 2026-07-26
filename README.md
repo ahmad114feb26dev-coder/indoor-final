@@ -7,7 +7,7 @@ A production-ready full-stack MERN (MongoDB, Express.js, React.js, Node.js) web 
 ## Key Features & Specifications
 
 ### 1. Visual Design & Theme
-- **Strict 3-Color Palette:** `#0D0D0D` (Arena Black), `#FFFFFF` (White), and `#39FF14` (Neon Green).
+- **Strict 3-Color Palette:** `#0D0D0D` (Arena Black), `#FFFFFF` (White), and `#3AE57F` (Brand Green).
 - **Signature Visual Motif:** Stadium floodlight radial neon glow behind hero sections and active time-slot buttons.
 - **Cricket Seam Dividers:** Subtle dashed seam-stitch section dividers.
 - **Scoreboard Typography:** Athletic display font ("Anton") paired with Tabular-nums for prices and countdown digits.

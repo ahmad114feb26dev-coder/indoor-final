@@ -33,6 +33,9 @@ import AdminBlogs from "./admin/AdminBlogs";
 import AdminGallery from "./admin/AdminGallery";
 import AdminMessages from "./admin/AdminMessages";
 import AdminAccount from "./admin/AdminAccount";
+import AdminHero from "./admin/AdminHero";
+import AdminFeatures from "./admin/AdminFeatures";
+import AdminPremiumCards from "./admin/AdminPremiumCards";
 
 // Toast Notifications
 import { ToastContainer } from "react-toastify";
@@ -55,7 +58,7 @@ const App = () => {
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public Site Routes */}
+          {/* Public Website Routes */}
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<Home />} />
             <Route path="booking" element={<Booking />} />
@@ -67,25 +70,28 @@ const App = () => {
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
             <Route path="blog" element={<Blog />} />
-            <Route path="blog/:slug" element={<BlogDetail />} />
+            <Route path="blog/:id" element={<BlogDetail />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="verify-otp" element={<VerifyOtp />} />
             <Route path="account" element={<Account />} />
           </Route>
 
-          {/* Admin Panel Routes */}
+          {/* Admin Dashboard Routes */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="hero" element={<AdminHero />} />
             <Route path="bookings" element={<AdminBookings />} />
             <Route path="slots" element={<AdminSlots />} />
             <Route path="sports" element={<AdminSports />} />
             <Route path="packages" element={<AdminPackages />} />
+            <Route path="features" element={<AdminFeatures />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="blogs" element={<AdminBlogs />} />
             <Route path="gallery" element={<AdminGallery />} />
             <Route path="messages" element={<AdminMessages />} />
             <Route path="account" element={<AdminAccount />} />
+            <Route path="premium-cards" element={<AdminPremiumCards />} />
           </Route>
         </Routes>
 
