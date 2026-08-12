@@ -64,7 +64,7 @@ const PackageCard = ({ packageData = {}, isSelected = false, onSelect }) => {
           }}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-arenaDarkGrey via-arenaDarkGrey/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
         <span className="absolute top-3 right-3 px-3 py-1 bg-neonGreen text-arenaBlack font-display font-extrabold text-[10px] rounded-full uppercase tracking-wider shadow-md">
           {getBadgeLabel()}
         </span>

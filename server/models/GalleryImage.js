@@ -12,7 +12,7 @@ const galleryImageSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ["Cricket", "Badminton", "Bowling Net", "Practice Match Venue", "Arena Facility"],
+      enum: ["Cricket", "Badminton", "Bowling Net", "Practice Match Venue", "Arena Facility", "Blog Cover", "General"],
       default: "Arena Facility",
     },
     uploadedAt: {

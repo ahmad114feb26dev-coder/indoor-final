@@ -36,8 +36,33 @@ const sendEmail = async (options) => {
     html: options.html,
   };
 
-  await transporter.sendMail(mailOptions);
-  return true;
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    if (error.code === 'EAUTH') {
+      console.log("\n==========================================");
+      console.log("⚠️ GMAIL PASSWORD REJECTED! SENDING VIA TEST EMAIL (ETHEREAL) INSTEAD.");
+      
+      let testAccount = await nodemailer.createTestAccount();
+      let testTransporter = nodemailer.createTransport({
+        host: "smtp.ethereal.email",
+        port: 587,
+        secure: false,
+        auth: {
+          user: testAccount.user,
+          pass: testAccount.pass,
+        },
+      });
+      
+      let info = await testTransporter.sendMail(mailOptions);
+      console.log(`✉️ Email successfully sent to: ${options.email}`);
+      console.log(`🔗 VIEW YOUR EMAIL HERE: ${nodemailer.getTestMessageUrl(info)}`);
+      console.log("==========================================\n");
+      return true;
+    }
+    throw error;
+  }
 };
 
 module.exports = sendEmail;

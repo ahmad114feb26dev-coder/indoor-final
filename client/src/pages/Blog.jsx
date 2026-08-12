@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { blogApi } from "../services/blogApi";
-import { Calendar, User, ArrowRight, BookOpen } from "lucide-react";
+import { Calendar, User, ArrowRight, BookOpen, Search, X } from "lucide-react";
 
 const defaultArticles = [
   {
@@ -44,13 +44,15 @@ const formatImageUrl = (url, fallback) => {
 const Blog = () => {
   const [blogs, setBlogs] = useState(defaultArticles);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
         const res = await blogApi.getBlogs();
-        if (res.success && res.data.length > 0) {
-          setBlogs(res.data);
+        const articles = res.data || res.blogs;
+        if (res.success && articles && articles.length > 0) {
+          setBlogs(articles);
         }
       } catch (err) {
         console.error("Error fetching blogs:", err);
@@ -61,11 +63,22 @@ const Blog = () => {
     fetchBlogs();
   }, []);
 
+  const filteredBlogs = blogs.filter((blog) => {
+    const term = searchTerm.toLowerCase().trim();
+    if (!term) return true;
+    return (
+      (blog.title && blog.title.toLowerCase().includes(term)) ||
+      (blog.excerpt && blog.excerpt.toLowerCase().includes(term)) ||
+      (blog.author && blog.author.toLowerCase().includes(term)) ||
+      (blog.category && blog.category.toLowerCase().includes(term))
+    );
+  });
+
   return (
     <div className="bg-arenaBlack text-white min-h-screen py-12 font-body">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Header */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-4">
           <span className="text-xs text-neonGreen font-mono uppercase tracking-widest">[ INSIGHTS & ARTICLES ]</span>
           <h1 className="font-display text-4xl sm:text-6xl uppercase tracking-wider text-white font-black">
             ARENA BLOG & <span className="text-neonGreen drop-shadow-glow">COACHING TIPS</span>
@@ -73,14 +86,46 @@ const Blog = () => {
           <p className="text-gray-400 max-w-xl mx-auto text-sm">
             Read expert technique guides, training tips, and updates from the indoor sports scene in Lahore.
           </p>
+
+          {/* Search Input Bar */}
+          <div className="max-w-md mx-auto relative pt-2">
+            <Search className="absolute left-3.5 top-5 text-gray-400" size={18} />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search articles by title, topic, or coach..."
+              className="w-full bg-arenaDarkGrey border border-arenaMediumGrey rounded-2xl pl-10 pr-10 py-3 text-white focus:border-neonGreen focus:outline-none text-sm font-medium shadow-lg transition-colors"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm("")}
+                className="absolute right-3.5 top-5 text-gray-400 hover:text-white"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Blog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {blogs.map((blog, idx) => {
+        {filteredBlogs.length === 0 ? (
+          <div className="p-12 text-center bg-arenaDarkGrey rounded-2xl border border-arenaMediumGrey text-gray-400 space-y-3">
+            <p className="font-bold text-white text-lg">No matching articles found</p>
+            <p className="text-sm">We couldn't find any articles matching "{searchTerm}".</p>
+            <button
+              onClick={() => setSearchTerm("")}
+              className="px-5 py-2 bg-neonGreen text-arenaBlack font-bold rounded-xl text-xs uppercase tracking-wider hover:shadow-glow transition-all"
+            >
+              Clear Search
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredBlogs.map((blog, idx) => {
             const fallback = defaultArticles[idx % defaultArticles.length].coverImage;
-            const cover = formatImageUrl(blog.coverImage, fallback);
-            const targetId = blog._id || blog.slug || "default-1";
+            const cover = formatImageUrl(blog.coverImage || blog.imageUrl, fallback);
+            const targetId = blog.slug || blog._id || "default-1";
 
             return (
               <div
@@ -138,9 +183,10 @@ const Blog = () => {
             );
           })}
         </div>
-      </div>
+      )}
     </div>
-  );
+  </div>
+);
 };
 
 export default Blog;

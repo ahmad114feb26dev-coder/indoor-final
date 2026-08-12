@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import logo from '../assets/logo5.png';
 import {
   Menu,
@@ -15,10 +16,13 @@ import {
   Trophy,
   ArrowRight,
   BookOpen,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 const Navbar = () => {
   const { user, logout, isAdmin } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sportsDropdownOpen, setSportsDropdownOpen] = useState(false);
   const navigate = useNavigate();
@@ -48,7 +52,7 @@ const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="sticky top-0 z-50 bg-arenaBlack/95 backdrop-blur-md border-b border-arenaMediumGrey/60">
+    <header className="sticky top-0 z-50 bg-[#0A0A0C]/95 dark-nav-header backdrop-blur-md border-b border-arenaMediumGrey/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         {/* Brand logo */}
         <Link to="/" className="flex items-center group">
@@ -163,6 +167,20 @@ const Navbar = () => {
 
         {/* User / Action CTA */}
         <div className="hidden lg:flex items-center gap-4">
+          {/* Theme Toggle Button */}
+          <button
+            onClick={toggleTheme}
+            className="p-2.5 rounded-full bg-arenaDarkGrey border border-arenaMediumGrey text-neonGreen hover:border-neonGreen hover:shadow-glow transition-all duration-300 flex items-center justify-center group"
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label="Toggle Theme"
+          >
+            {theme === "dark" ? (
+              <Moon size={18} className="transform transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+            ) : (
+              <Sun size={18} className="text-amber-500 transform transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110" />
+            )}
+          </button>
+
           {user ? (
             <div className="flex items-center gap-3">
               {isAdmin && (
@@ -207,13 +225,28 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 text-gray-300 hover:text-white"
-        >
-          {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        {/* Mobile Header Controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-full bg-arenaDarkGrey border border-arenaMediumGrey text-neonGreen hover:border-neonGreen transition-all duration-300 flex items-center justify-center group"
+            title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            aria-label="Toggle Theme"
+          >
+            {theme === "dark" ? (
+              <Moon size={18} className="transform transition-transform duration-300 group-hover:-rotate-12" />
+            ) : (
+              <Sun size={18} className="text-amber-500 transform transition-transform duration-300 group-hover:rotate-45" />
+            )}
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 text-gray-300 hover:text-white"
+          >
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer Menu */}

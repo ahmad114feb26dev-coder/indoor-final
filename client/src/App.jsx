@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
@@ -43,7 +44,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 const PublicLayout = () => {
   return (
-    <div className="flex flex-col min-h-screen bg-arenaBlack">
+    <div className="flex flex-col min-h-screen bg-arenaBlack text-white transition-colors duration-300">
       <Navbar />
       <main className="flex-1">
         <Outlet />
@@ -55,54 +56,56 @@ const PublicLayout = () => {
 
 const App = () => {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          {/* Public Website Routes */}
-          <Route path="/" element={<PublicLayout />}>
-            <Route index element={<Home />} />
-            <Route path="booking" element={<Booking />} />
-            <Route path="cricket" element={<Cricket />} />
-            <Route path="badminton" element={<Badminton />} />
-            <Route path="bowling-net" element={<BowlingNet />} />
-            <Route path="practice-venue" element={<PracticeVenue />} />
-            <Route path="gallery" element={<Gallery />} />
-            <Route path="about" element={<About />} />
-            <Route path="contact" element={<Contact />} />
-            <Route path="blog" element={<Blog />} />
-            <Route path="blog/:id" element={<BlogDetail />} />
-            <Route path="login" element={<Login />} />
-            <Route path="register" element={<Register />} />
-            <Route path="verify-otp" element={<VerifyOtp />} />
-            <Route path="account" element={<Account />} />
-          </Route>
+    <ThemeProvider>
+      <AuthProvider>
+        <Router>
+          <Routes>
+            {/* Public Website Routes */}
+            <Route path="/" element={<PublicLayout />}>
+              <Route index element={<Home />} />
+              <Route path="booking" element={<Booking />} />
+              <Route path="cricket" element={<Cricket />} />
+              <Route path="badminton" element={<Badminton />} />
+              <Route path="bowling-net" element={<BowlingNet />} />
+              <Route path="practice-venue" element={<PracticeVenue />} />
+              <Route path="gallery" element={<Gallery />} />
+              <Route path="about" element={<About />} />
+              <Route path="contact" element={<Contact />} />
+              <Route path="blog" element={<Blog />} />
+              <Route path="blog/:id" element={<BlogDetail />} />
+              <Route path="login" element={<Login />} />
+              <Route path="register" element={<Register />} />
+              <Route path="verify-otp" element={<VerifyOtp />} />
+              <Route path="account" element={<Account />} />
+            </Route>
 
-          {/* Admin Dashboard Routes */}
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="hero" element={<AdminHero />} />
-            <Route path="bookings" element={<AdminBookings />} />
-            <Route path="slots" element={<AdminSlots />} />
-            <Route path="sports" element={<AdminSports />} />
-            <Route path="packages" element={<AdminPackages />} />
-            <Route path="features" element={<AdminFeatures />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="blogs" element={<AdminBlogs />} />
-            <Route path="gallery" element={<AdminGallery />} />
-            <Route path="messages" element={<AdminMessages />} />
-            <Route path="account" element={<AdminAccount />} />
-            <Route path="premium-cards" element={<AdminPremiumCards />} />
-          </Route>
-        </Routes>
+            {/* Admin Dashboard Routes */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="hero" element={<AdminHero />} />
+              <Route path="bookings" element={<AdminBookings />} />
+              <Route path="slots" element={<AdminSlots />} />
+              <Route path="sports" element={<AdminSports />} />
+              <Route path="packages" element={<AdminPackages />} />
+              <Route path="features" element={<AdminFeatures />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="blogs" element={<AdminBlogs />} />
+              <Route path="gallery" element={<AdminGallery />} />
+              <Route path="messages" element={<AdminMessages />} />
+              <Route path="account" element={<AdminAccount />} />
+              <Route path="premium-cards" element={<AdminPremiumCards />} />
+            </Route>
+          </Routes>
 
-        <ToastContainer
-          position="bottom-right"
-          autoClose={3000}
-          theme="dark"
-          toastClassName="bg-arenaDarkGrey border border-neonGreen text-white text-xs font-sans rounded-xl shadow-glow"
-        />
-      </Router>
-    </AuthProvider>
+          <ToastContainer
+            position="bottom-right"
+            autoClose={3000}
+            theme="dark"
+            toastClassName="bg-arenaDarkGrey border border-neonGreen text-white text-xs font-sans rounded-xl shadow-glow"
+          />
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

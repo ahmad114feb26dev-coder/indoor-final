@@ -4,23 +4,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        arenaBlack: "#0A0A0C",
-        arenaDarkGrey: "#121316",
-        arenaMediumGrey: "#202227",
-        arenaLightGrey: "#F4F4F5",
-        neonGreen: "#3AE57F",
+        arenaBlack: "rgb(var(--color-arena-black) / <alpha-value>)",
+        arenaDarkGrey: "rgb(var(--color-arena-dark-grey) / <alpha-value>)",
+        arenaMediumGrey: "rgb(var(--color-arena-medium-grey) / <alpha-value>)",
+        arenaLightGrey: "rgb(var(--color-arena-light-grey) / <alpha-value>)",
+        neonGreen: "rgb(var(--color-neon-green) / <alpha-value>)",
       },
       fontFamily: {
         display: ["Outfit", "Plus Jakarta Sans", "sans-serif"],
         body: ["Plus Jakarta Sans", "Outfit", "sans-serif"],
       },
       boxShadow: {
-        glow: "0 0 16px rgba(58, 229, 127, 0.4)",
-        "glow-lg": "0 0 30px rgba(58, 229, 127, 0.6)",
-        "glow-card": "0 0 20px rgba(58, 229, 127, 0.3)",
+        glow: "0 0 16px var(--glow-color)",
+        "glow-lg": "0 0 30px var(--glow-color)",
+        "glow-card": "0 0 20px var(--glow-color)",
       },
       backgroundImage: {
-        "floodlight-radial": "radial-gradient(circle at center, rgba(58, 229, 127, 0.22) 0%, rgba(10, 10, 12, 0) 70%)",
+        "floodlight-radial": "radial-gradient(circle at center, rgba(var(--color-neon-green), 0.22) 0%, rgba(var(--color-arena-black), 0) 70%)",
       },
     },
   },

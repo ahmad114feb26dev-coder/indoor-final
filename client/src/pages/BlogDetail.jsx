@@ -181,16 +181,17 @@ const BlogDetail = () => {
               [ ARTICLE SUMMARY ]
             </span>
             <p className="text-lg font-semibold text-white italic leading-relaxed">
-              "{blog.excerpt}"
+              {blog.excerpt}
             </p>
           </div>
         )}
 
         {/* Main Body Content */}
-        <div className="bg-arenaDarkGrey/80 p-6 sm:p-10 rounded-2xl border border-arenaMediumGrey text-gray-200 text-base leading-relaxed space-y-6 shadow-xl">
-          <div className="whitespace-pre-line text-sm sm:text-base leading-loose font-body space-y-4">
-            {blog.content}
-          </div>
+        <div className="bg-arenaDarkGrey/80 p-6 sm:p-10 rounded-2xl border border-arenaMediumGrey shadow-xl">
+          <div
+            className="prose-blog"
+            dangerouslySetInnerHTML={{ __html: blog.content }}
+          />
         </div>
 
         {/* Book Turf Session CTA Banner */}

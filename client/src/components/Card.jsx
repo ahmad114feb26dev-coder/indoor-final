@@ -61,7 +61,7 @@ const Card = ({
           }}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-arenaDarkGrey via-arenaDarkGrey/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent" />
 
         {/* Top-Right Neon Badge */}
         <span className="absolute top-3 right-3 px-3 py-1 bg-neonGreen text-arenaBlack font-display font-extrabold text-xs rounded-full uppercase tracking-wider shadow-glow">
